@@ -56,13 +56,12 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:0 20px 28px}
    Para adicionar uma ferramenta nova, copie uma linha e preencha.
    Deixe url vazio ("") para mostrar como "Em breve". */
 const FERRAMENTAS = [
-  { nome: "Destaques", icone: "megafone",
+  { nome: "Destaques - Tráfego Pago", icone: "megafone",
     desc: "Imóveis em tráfego pago: solicitações, o que está rodando e a conversa com o marketing.",
     url: "https://destaques.nexonimoveiscontrole.com.br/" },
-  { nome: "Controle de chaves", icone: "chave",
+  { nome: "Controle de Chaves", icone: "chave",
     desc: "Saída e devolução das chaves dos imóveis.",
-    url: "https://chaves.nexonimoveiscontrole.com.br/" },
-  { nome: "Clientes", icone: "padrao", desc: "Quem procura imóvel e ainda não achou: contatos de locação e venda com prazo.", url: "https://clientes.nexonimoveiscontrole.com.br/" }
+    url: "https://chaves.nexonimoveiscontrole.com.br/" }
 ];
 /* ======================= */
 
@@ -85,7 +84,7 @@ const lerCookieK = () => { const m = document.cookie.match(/(?:^|; )nexon_k=([^;
 const gravarCookieK = v => { document.cookie = "nexon_k=" + (v ? encodeURIComponent(v) : "") + "; path=/; max-age=" + (v ? 2592000 : 0) + COOKIE_DOM() + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); };
 
 /* ===== ACESSO =====
-   A senha é conferida no servidor (Apps Script do Controle de chaves). Depois de entrar aqui,
+   A senha é conferida no servidor (Apps Script do Controle de Chaves). Depois de entrar aqui,
    a senha fica guardada neste navegador e as ferramentas abrem direto, sem pedir de novo. */
 const API_CHECK = "https://script.google.com/macros/s/AKfycbzvgDrGDBAaGqUaenLUtb7USugrwKmP0_6MDuQHu4PmEHKJnvQnhZPyeAFersffkw1E/exec";
 const lerK = () => { let v = lerCookieK(); if (!v) { try { v = localStorage.getItem("nexon_k") || ""; } catch (e) {} } return v; };
