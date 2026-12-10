@@ -49,7 +49,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:0 20px 28px}
   </form>
 </div>
 <main id="conteudo" class="hidden"><div class="grid" id="grid"></div></main>
-<footer>Nexon Imóveis · Lorena SP<br><button id="sairHub" class="hidden">Sair</button></footer>
+<footer>Nexon Imóveis · Lorena SP<br><span id="euHub" class="hidden" style="font-size:12px;color:#9fb3cf"></span> <button id="trocarEu" class="hidden" style="background:none;border:0;color:#9fb3cf;font-size:12px;text-decoration:underline;cursor:pointer">trocar</button> <button id="sairHub" class="hidden">Sair</button></footer>
 
 <script>
 /* ===== FERRAMENTAS =====
@@ -100,7 +100,20 @@ async function conferir(k) {
     return j.erro === "bloqueado" ? "bloqueado" : j.erro === "sem-senha" ? "sem-senha" : "senha";
   } catch (e) { return "rede"; }
 }
-function entrar() { document.getElementById("login").style.display = "none"; document.getElementById("conteudo").classList.remove("hidden"); document.getElementById("sairHub").classList.remove("hidden"); }
+const PESSOAS = [["Pedro", ""], ["Vagner", ""], ["Marketing", ""], ["Advanced", "tráfego pago"]];
+const lerEu = () => { const m = document.cookie.match(/(?:^|; )nexon_eu=([^;]*)/); let v = ""; try { v = m ? decodeURIComponent(m[1]) : ""; } catch (e) {} if (!PESSOAS.some(p => p[0] === v)) { try { v = localStorage.getItem("nexon_eu") || ""; } catch (e) { v = ""; } } return PESSOAS.some(p => p[0] === v) ? v : ""; };
+const gravarEu = n => { document.cookie = "nexon_eu=" + encodeURIComponent(n) + "; path=/; max-age=31536000" + COOKIE_DOM() + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); try { localStorage.setItem("nexon_eu", n); } catch (e) {} };
+function mostrarEu() { const n = lerEu(), el = document.getElementById("euHub"); el.textContent = n ? "Você: " + n : ""; el.classList.toggle("hidden", !n); document.getElementById("trocarEu").classList.toggle("hidden", !n); }
+function pedirNome() {
+  if (document.getElementById("quemHub")) return;
+  const d = document.createElement("div"); d.id = "quemHub";
+  d.style.cssText = "position:fixed;inset:0;z-index:310;background:rgba(11,31,58,.92);display:flex;align-items:center;justify-content:center;padding:16px";
+  d.innerHTML = '<div style="background:#fff;border-radius:16px;padding:26px;max-width:340px;width:100%;text-align:center"><div style="font-weight:800;color:#0b1f3a;font-size:18px">Quem é você?</div><p style="margin:6px 0 14px;color:#6b7889;font-size:14px">Assim os pedidos e o histórico saem no seu nome. Fica salvo neste navegador.</p>' + PESSOAS.map(p => '<button data-p="' + p[0] + '" style="display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#2f7fe0;color:#fff;font-weight:700;font-size:15px;cursor:pointer">' + p[0] + (p[1] ? " · " + p[1] : "") + '</button>').join("") + '</div>';
+  d.onclick = e => { const b = e.target.closest("[data-p]"); if (!b) return; gravarEu(b.dataset.p); d.remove(); mostrarEu(); };
+  document.body.appendChild(d);
+}
+document.getElementById("trocarEu").onclick = pedirNome;
+function entrar() { document.getElementById("login").style.display = "none"; document.getElementById("conteudo").classList.remove("hidden"); document.getElementById("sairHub").classList.remove("hidden"); mostrarEu(); if (!lerEu()) pedirNome(); }
 function pedirSenha(msg) { document.getElementById("login").style.display = "flex"; document.getElementById("lgErr").textContent = msg || ""; setTimeout(() => document.getElementById("lgSenha").focus(), 50); }
 const MSG = { senha: "Senha incorreta.", bloqueado: "Muitas tentativas. Aguarde 10 minutos.", "sem-senha": "Senha ainda não configurada no servidor.", rede: "Sem conexão. Tente de novo." };
 document.getElementById("lgForm").onsubmit = async e => {
