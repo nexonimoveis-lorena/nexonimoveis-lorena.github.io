@@ -29,7 +29,18 @@ a.card:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 10
 .card.off .ic{background:#9aa6b6}
 .card.off .go{background:#e8edf5;color:var(--mut)}
 .hidden{display:none}
-#sairHub{background:none;border:0;color:#9fb3cf;font-size:12px;text-decoration:underline;cursor:pointer;margin-top:10px}
+.painel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(11,31,58,.07);padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.av{position:relative;width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:21px;flex:none}
+.av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#2fb367;border:2px solid #fff}
+.pinfo{flex:1;min-width:170px}
+.pinfo small{display:block;color:var(--mut);font-size:12px}
+.pinfo b{display:block;font-size:18px;color:#0b1f3a;margin:1px 0}
+.pinfo em{font-style:normal;display:inline-block;background:#e8f0fc;color:var(--blue);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pbtn{font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#0b1f3a;cursor:pointer}
+.pbtn:hover{border-color:var(--blue);color:var(--blue)}
+.pbtn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.pbtn.pri:hover{color:#fff;filter:brightness(.92)}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:0 20px 28px}
 </style>
 <style id="tema-nexon">@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
@@ -139,8 +150,15 @@ a.card:hover .go{background:linear-gradient(135deg,var(--c),var(--c2));color:#ff
     <button type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:#2f7fe0;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Entrar</button>
   </form>
 </div>
-<main id="conteudo" class="hidden"><div class="grid" id="grid"></div></main>
-<footer>Nexon Imóveis · Lorena SP<br><span id="euHub" class="hidden" style="font-size:12px;color:#9fb3cf"></span> <button id="trocarEu" class="hidden" style="background:none;border:0;color:#9fb3cf;font-size:12px;text-decoration:underline;cursor:pointer">trocar</button> <button id="sairHub" class="hidden">Sair</button></footer>
+<main id="conteudo" class="hidden">
+  <div class="painel">
+    <div class="av" id="pAv"></div>
+    <div class="pinfo"><small>Logado como</small><b id="pNome"></b><em id="pPapel"></em></div>
+    <div class="pbtns"><button type="button" class="pbtn pri" id="trocarEu">Trocar usuário</button><button type="button" class="pbtn" id="sairHub">Sair</button></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>Nexon Imóveis · Lorena SP</footer>
 
 <script>
 /* ===== FERRAMENTAS =====
@@ -197,20 +215,20 @@ async function conferir(k) {
     return j.erro === "bloqueado" ? "bloqueado" : j.erro === "sem-senha" ? "sem-senha" : "senha";
   } catch (e) { return "rede"; }
 }
-const PESSOAS = [["Pedro", ""], ["Vagner", ""], ["Marketing", ""], ["Advanced", "tráfego pago"]];
+const PESSOAS = [["Pedro", ""], ["Vagner", ""], ["Marketing", ""], ["Atendimento", ""], ["Advanced", "tráfego pago"]];
 const lerEu = () => { const m = document.cookie.match(/(?:^|; )nexon_eu=([^;]*)/); let v = ""; try { v = m ? decodeURIComponent(m[1]) : ""; } catch (e) {} if (!PESSOAS.some(p => p[0] === v)) { try { v = localStorage.getItem("nexon_eu") || ""; } catch (e) { v = ""; } } return PESSOAS.some(p => p[0] === v) ? v : ""; };
 const gravarEu = n => { document.cookie = "nexon_eu=" + encodeURIComponent(n) + "; path=/; max-age=31536000" + COOKIE_DOM() + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); try { localStorage.setItem("nexon_eu", n); } catch (e) {} };
-function mostrarEu() { const n = lerEu(), el = document.getElementById("euHub"); el.textContent = n ? "Você: " + n : ""; el.classList.toggle("hidden", !n); document.getElementById("trocarEu").classList.toggle("hidden", !n); }
+function mostrarEu() { const n = lerEu(), u = PESSOAS.find(p => p[0] === n); if (!u) return; document.getElementById("pAv").textContent = n.charAt(0).toUpperCase(); document.getElementById("pNome").textContent = n; document.getElementById("pPapel").textContent = u[1] ? u[1].charAt(0).toUpperCase() + u[1].slice(1) : "Imobiliária"; }
 function pedirNome() {
   if (document.getElementById("quemHub")) return;
   const d = document.createElement("div"); d.id = "quemHub";
   d.style.cssText = "position:fixed;inset:0;z-index:310;background:rgba(11,31,58,.92);display:flex;align-items:center;justify-content:center;padding:16px";
   d.innerHTML = '<div style="background:#fff;border-radius:16px;padding:26px;max-width:340px;width:100%;text-align:center"><div style="font-weight:800;color:#0b1f3a;font-size:18px">Quem é você?</div><p style="margin:6px 0 14px;color:#6b7889;font-size:14px">Assim os pedidos e o histórico saem no seu nome. Fica salvo neste navegador.</p>' + PESSOAS.map(p => '<button data-p="' + p[0] + '" style="display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#2f7fe0;color:#fff;font-weight:700;font-size:15px;cursor:pointer">' + p[0] + (p[1] ? " · " + p[1] : "") + '</button>').join("") + '</div>';
-  d.onclick = e => { const b = e.target.closest("[data-p]"); if (!b) return; gravarEu(b.dataset.p); d.remove(); mostrarEu(); };
+  d.onclick = e => { if (e.target === d && lerEu()) { d.remove(); return; } const b = e.target.closest("[data-p]"); if (!b) return; gravarEu(b.dataset.p); d.remove(); mostrarEu(); };
   document.body.appendChild(d);
 }
 document.getElementById("trocarEu").onclick = pedirNome;
-function entrar() { document.getElementById("login").style.display = "none"; document.getElementById("conteudo").classList.remove("hidden"); document.getElementById("sairHub").classList.remove("hidden"); mostrarEu(); if (!lerEu()) pedirNome(); }
+function entrar() { document.getElementById("login").style.display = "none"; document.getElementById("conteudo").classList.remove("hidden"); mostrarEu(); if (!lerEu()) pedirNome(); }
 function pedirSenha(msg) { document.getElementById("login").style.display = "flex"; document.getElementById("lgErr").textContent = msg || ""; setTimeout(() => document.getElementById("lgSenha").focus(), 50); }
 const MSG = { senha: "Senha incorreta.", bloqueado: "Muitas tentativas. Aguarde 10 minutos.", "sem-senha": "Senha ainda não configurada no servidor.", rede: "Sem conexão. Tente de novo." };
 document.getElementById("lgForm").onsubmit = async e => {
@@ -220,7 +238,7 @@ document.getElementById("lgForm").onsubmit = async e => {
   const r = await conferir(v);
   if (r === "ok") { gravarK(v); entrar(); } else pedirSenha(MSG[r]);
 };
-document.getElementById("sairHub").onclick = () => { gravarK(""); location.reload(); };
+document.getElementById("sairHub").onclick = () => { gravarK(""); try { document.cookie = "nexon_eu=; path=/; max-age=0" + COOKIE_DOM(); localStorage.removeItem("nexon_eu"); } catch (e) {} location.reload(); };
 (async () => {
   const k = lerK();
   if (!k) return pedirSenha();
