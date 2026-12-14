@@ -160,6 +160,7 @@ a.card:hover .go{background:linear-gradient(135deg,var(--c),var(--c2));color:#ff
 </main>
 <footer>Nexon Imóveis · Lorena SP</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ===== FERRAMENTAS =====
    Para adicionar uma ferramenta nova, copie uma linha e preencha.
@@ -206,17 +207,21 @@ const lerCookieK = () => { const m = document.cookie.match(/(?:^|; )nexon_k=([^;
 const gravarCookieK = v => { document.cookie = "nexon_k=" + (v ? encodeURIComponent(v) : "") + "; path=/; max-age=" + (v ? 2592000 : 0) + COOKIE_DOM() + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); };
 
 /* ===== ACESSO =====
-   A senha é conferida no servidor (Apps Script do Controle de Chaves). Depois de entrar aqui,
+   A senha é conferida no Supabase (login da equipe). Depois de entrar aqui,
    a senha fica guardada neste navegador e as ferramentas abrem direto, sem pedir de novo. */
-const API_CHECK = "https://script.google.com/macros/s/AKfycbzvgDrGDBAaGqUaenLUtb7USugrwKmP0_6MDuQHu4PmEHKJnvQnhZPyeAFersffkw1E/exec";
+const SUPABASE_URL = "https://fkxpjuruaizooepyfnqz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Tg-PvYFh6JeiO7bGoNlnGA_ZDIipWwl"; // chave pública
+const EQUIPE_EMAIL = "nexonimoveis@gmail.com";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const lerK = () => { let v = lerCookieK(); if (!v) { try { v = localStorage.getItem("nexon_k") || ""; } catch (e) {} } return v; };
 const gravarK = v => { gravarCookieK(v); try { v ? localStorage.setItem("nexon_k", v) : localStorage.removeItem("nexon_k"); } catch (e) {} };
 async function conferir(k) {
   try {
-    const r = await fetch(API_CHECK + "?k=" + encodeURIComponent(k) + "&t=" + Date.now());
-    const j = await r.json();
-    if (j.ok) return "ok";
-    return j.erro === "bloqueado" ? "bloqueado" : j.erro === "sem-senha" ? "sem-senha" : "senha";
+    const { error } = await sb.auth.signInWithPassword({ email: EQUIPE_EMAIL, password: k });
+    if (!error) return "ok";
+    if (error.status === 429 || /rate/i.test(error.message)) return "bloqueado";
+    if (error.status === 400 || /invalid|credential/i.test(error.message)) return "senha";
+    return "rede";
   } catch (e) { return "rede"; }
 }
 const PESSOAS = [["Pedro", ""], ["Vagner", ""], ["Marketing", ""], ["Atendimento", ""], ["Advanced", "tráfego pago"]];
