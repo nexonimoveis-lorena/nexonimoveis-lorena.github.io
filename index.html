@@ -229,7 +229,7 @@ async function conferir(k) {
     return "rede";
   } catch (e) { return "rede"; }
 }
-const PESSOAS = [["Pedro", ""], ["Vagner", ""], ["Marketing", ""], ["Atendimento", ""], ["Advanced", "tráfego pago"]];
+const PESSOAS = [["Pedro", ""], ["Vagner", ""], ["Marketing", ""], ["Atendimento", ""], ["Recepção", ""], ["Advanced", "tráfego pago"]];
 const lerEu = () => { const m = document.cookie.match(/(?:^|; )nexon_eu=([^;]*)/); let v = ""; try { v = m ? decodeURIComponent(m[1]) : ""; } catch (e) {} if (!PESSOAS.some(p => p[0] === v)) { try { v = localStorage.getItem("nexon_eu") || ""; } catch (e) { v = ""; } } return PESSOAS.some(p => p[0] === v) ? v : ""; };
 const gravarEu = n => { document.cookie = "nexon_eu=" + encodeURIComponent(n) + "; path=/; max-age=31536000" + COOKIE_DOM() + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); try { localStorage.setItem("nexon_eu", n); } catch (e) {} };
 function mostrarEu() { const n = lerEu(), u = PESSOAS.find(p => p[0] === n); if (!u) return; document.getElementById("pAv").textContent = n.charAt(0).toUpperCase(); document.getElementById("pNome").textContent = n; document.getElementById("pPapel").textContent = u[1] ? u[1].charAt(0).toUpperCase() + u[1].slice(1) : "Imobiliária"; }
